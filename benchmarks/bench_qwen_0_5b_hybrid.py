@@ -112,14 +112,10 @@ class HybridQwenRunner:
     @torch.no_grad()
     def ask_llm(self, context_lines: List[str], question: str) -> Tuple[str, float, int]:
         t0 = time.perf_counter()
-        ctx = "
-".join(context_lines)
+        ctx = "\n".join(context_lines)
         messages = [
             {"role": "system", "content": "Answer with ONLY the exact code (e.g. K50). No extra words."},
-            {"role": "user", "content": f"Records:
-{ctx}
-
-Question: {question}"},
+            {"role": "user", "content": f"Records:\n{ctx}\n\nQuestion: {question}"},
         ]
         prompt = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         inputs = self.tokenizer([prompt], return_tensors="pt").to(self.model.device)
